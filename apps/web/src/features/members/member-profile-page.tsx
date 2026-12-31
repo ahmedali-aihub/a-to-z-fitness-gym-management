@@ -36,6 +36,7 @@ import {
   RefreshCw,
   Snowflake,
   Sun,
+  Trash2,
   Undo2,
   User,
   Wallet,
@@ -65,6 +66,7 @@ import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { WhatsappLogo } from '@/components/icons/nav-icons';
 import { api, getErrorMessage } from '@/lib/api-client';
 import type { WhatsAppMessage } from '@/lib/whatsapp';
+import { DeleteMemberDialog } from './delete-member-dialog';
 import { EditMemberDialog } from './edit-member-dialog';
 import { FreezeDialog } from './member-dialogs';
 import { NotifyDialog } from './notify-dialog';
@@ -175,7 +177,11 @@ export function MemberProfilePage() {
   // And PATCH /members/:id, which trainers cannot call.
   const canEdit = hasRole(Role.OWNER, Role.MANAGER, Role.RECEPTIONIST);
 
+  // DELETE /members/:id is refused to everyone else.
+  const canDelete = hasRole(Role.OWNER, Role.MANAGER);
+
   const [editOpen, setEditOpen] = React.useState(false);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
 
   const location = useLocation();
   const whatsapp = useWhatsAppSend();
@@ -249,17 +255,27 @@ export function MemberProfilePage() {
           Member profile
         </h1>
 
-        {canEdit && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto"
-            onClick={() => setEditOpen(true)}
-          >
-            <Pencil />
-            Edit details
-          </Button>
-        )}
+        <div className="ml-auto flex gap-2">
+          {canEdit && (
+            <Button size="sm" variant="outline" onClick={() => setEditOpen(true)}>
+              <Pencil />
+              Edit details
+            </Button>
+          )}
+
+          {canDelete && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-destructive hover:text-destructive"
+              onClick={() => setDeleteOpen(true)}
+              aria-label="Delete member"
+            >
+              <Trash2 />
+              <span className="hidden sm:inline">Delete</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -840,6 +856,12 @@ export function MemberProfilePage() {
         currentPlanId={null}
         currentEndDate={currentMembership?.endDate ?? null}
         onWhatsAppReady={whatsapp.openLater}
+      />
+
+      <DeleteMemberDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        member={data}
       />
 
       <UndoRenewalDialog

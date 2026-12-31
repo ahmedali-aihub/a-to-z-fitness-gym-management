@@ -371,6 +371,10 @@ function route(
     return ok({ success: true, data: buildMemberProfile(member) }, config);
   }
 
+  if (memberMatch && method === 'delete') {
+    return ok({ success: true, data: { message: 'Member removed' } }, config);
+  }
+
   // Registration: acknowledge without persisting. The banner already tells
   // the user nothing is saved, and returning a plausible response lets the
   // whole flow — including the success redirect — be exercised.
