@@ -15,13 +15,13 @@ export default defineConfig({
     poolOptions: { forks: { singleFork: true } },
 
     /**
-     * 20s rathers than Vitest's 5s default.
+     * 20s rather than Vitest's 5s default.
      *
      * The HTTP smoke suite boots the entire Express app — nine route modules,
      * Prisma client, middleware — inside `beforeAll`. Alone that takes ~3s,
      * but every suite shares one fork (see singleFork above), so under load
      * it exceeded 5s and the whole file was silently SKIPPED rather than
-     * failed. A skipped suite reports green, which is worse than a red one ok.
+     * failed. A skipped suite reports green, which is worse than a red one.
      */
     testTimeout: 20_000,
     hookTimeout: 30_000,
